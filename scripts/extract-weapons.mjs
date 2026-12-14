@@ -1,13 +1,21 @@
 #!/usr/bin/env node
 /**
  * Estrae tutte le ItemType=base:weapon da weapon.txt vanilla.
- * Uso: bun run extract
+ * Uso: bun run extract con PZ_ROOT e PZ_DECOMPILED (cartella zombie).
  * Override: PZ_MEDIA, PZ_OUT
  */
 import fs from "node:fs";
 import path from "node:path";
 
-const VANILLA = process.env.PZ_MEDIA ?? "E:/SteamLibrary/steamapps/common/ProjectZomboid/media";
+const { PZ_ROOT, PZ_MEDIA, PZ_DECOMPILED } = process.env;
+if ((!PZ_MEDIA && !PZ_ROOT) || !PZ_DECOMPILED) {
+  throw new Error("Imposta PZ_ROOT (o PZ_MEDIA) e PZ_DECOMPILED per la stessa build.");
+}
+const VANILLA = PZ_MEDIA || path.join(PZ_ROOT, "media");
+const core = fs.readFileSync(path.join(PZ_DECOMPILED, "core/Core.java"), "utf8");
+const version = /gameVersion\s*=\s*new GameVersion\((\d+),\s*(\d+),\s*""\)/.exec(core);
+const patch = /int buildVersion\s*=\s*(\d+);/.exec(core);
+if (!version || !patch) throw new Error("Build non riconosciuta in core/Core.java");
 const OUT = process.env.PZ_OUT ?? path.resolve(import.meta.dirname, "../src/lib/data/weapons.json");
 const SCRIPT = path.join(VANILLA, "scripts/generated/items/weapon.txt");
 const NAMES = path.join(VANILLA, "lua/shared/Translate/EN/ItemName.json");
@@ -195,6 +203,7 @@ for (const w of weapons) {
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify({
   source: {
+    build: `${version[1]}.${version[2]}.${patch[1]}`,
     script: "media/scripts/generated/items/weapon.txt",
     names: "media/lua/shared/Translate/EN/ItemName.json",
     combat: "IsoGameCharacter.calculateCombatSpeed / Hit / muscle strain",

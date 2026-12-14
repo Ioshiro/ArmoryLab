@@ -179,6 +179,7 @@
 		const project = {
 			schemaVersion: 1,
 			kind: 'armory-roster',
+			build: DATA.source.build,
 			cue,
 			source,
 			metric,
@@ -214,7 +215,7 @@
 		<div class="mast-l">
 			<h1>Weapon.census</h1>
 			<p class="muted">
-				Knox AEBS · {COUNT} item · B42.20 · base script, non perk. Estratto {stamp}.
+				Knox AEBS · {COUNT} item · B{DATA.source.build} · base script, non perk. Estratto {stamp}.
 				<a href="https://ioshiro.github.io/CombatLab/">Combat.balance</a>
 			</p>
 		</div>

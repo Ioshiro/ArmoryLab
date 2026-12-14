@@ -91,7 +91,7 @@ export type Weapon = {
 };
 
 export type Dataset = {
-	source: Record<string, unknown>;
+	source: { readonly build: string; readonly script: string };
 	generatedAt: string;
 	count: number;
 	skillLabels: Record<string, string>;
